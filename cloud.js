@@ -146,7 +146,7 @@
     notify();
     try {
       for (const item of [...Cloud.queue]) {
-        await rest('cubo_documents?on_conflict=id', {
+        await rest('cubo_documents?on_conflict=id,taller', {
           method: 'POST',
           headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify([{
