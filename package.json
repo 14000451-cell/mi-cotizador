@@ -1,0 +1,13 @@
+{
+  "name": "el-cubo-de-madera",
+  "version": "4.0.0",
+  "private": true,
+  "description": "PWA de cotizaciones, pedidos y cobros para taller de corte láser (es-MX, MXN)",
+  "scripts": {
+    "dev": "npx --yes serve . -l 3000",
+    "build": "node scripts/build-check.js",
+    "verify": "node scripts/verify.js",
+    "start": "node scripts/serve.js"
+  },
+  "engines": { "node": ">=18" }
+}

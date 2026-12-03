@@ -1,0 +1,24 @@
+{
+  "name": "El Cubo de Madera · Taller y cotizaciones",
+  "short_name": "El Cubo",
+  "description": "Cotiza, controla pedidos y dinero del taller de corte láser. Español MX, MXN.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04121a",
+  "theme_color": "#04121a",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cotizar rápido", "short_name": "Cotizar", "url": "./index.html#cotizar" },
+    { "name": "Pedidos", "short_name": "Pedidos", "url": "./index.html#pedidos" },
+    { "name": "Dinero", "short_name": "Dinero", "url": "./index.html#dinero" }
+  ]
+}
