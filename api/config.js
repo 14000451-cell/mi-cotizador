@@ -1,36 +1,29 @@
-/* =========================================================
-   El Cubo de Madera · función serverless /api/config
-   ---------------------------------------------------------
-   Entrega la configuración pública de Supabase leyendo las
-   variables de entorno (Vercel / .env.local). Nunca hay
-   llaves escritas en el repo: solo se expone la llave anon /
-   publishable (protegida por RLS en Supabase).
-
-   Respuesta: { enabled, url, key, taller, app, schema, missing }
-   - enabled: true solo si hay URL y llave válidas (https)
-   - missing: lista de variables faltantes (para diagnóstico)
-   Sin variables la app funciona 100% local (enabled:false).
-   ========================================================= */
+/* Configuración pública de la PWA (Vercel Serverless Function).
+   Las variables de entorno se configuran en Vercel (Project → Settings → Environment Variables):
+     SUPABASE_URL        https://xxxxx.supabase.co
+     SUPABASE_ANON_KEY   llave pública (anon / publishable)
+     SUPABASE_TALLER     opcional, identificador del taller (default: el-cubo-de-madera)
+   NUNCA pongas la llave service_role aquí: solo la anon/publishable. */
 module.exports = function handler(req, res) {
-  const url = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-  const key = String(
-    process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || ''
-  );
-  const taller = String(process.env.SUPABASE_TALLER || 'el-cubo-de-madera');
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
 
-  const missing = [];
-  if (!url) missing.push('SUPABASE_URL');
-  if (!key) missing.push('SUPABASE_ANON_KEY');
-
-  const enabled = !!(url && key && /^https?:\/\//.test(url));
+  const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = (process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
+  const taller = (process.env.SUPABASE_TALLER || 'el-cubo-de-madera').trim();
+  const enabled = /^https?:\/\//.test(url) && key.length > 20;
 
   res.status(200).json({
     enabled,
-    url,
-    key,
+    url: enabled ? url : '',
+    key: enabled ? key : '',
     taller,
     app: 'el-cubo-de-madera',
     schema: 4,
-    missing,
+    missing: enabled ? [] : [
+      ...(url ? [] : ['SUPABASE_URL']),
+      ...(key ? [] : ['SUPABASE_ANON_KEY']),
+    ],
   });
 };
