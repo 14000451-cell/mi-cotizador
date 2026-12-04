@@ -323,9 +323,7 @@ const OPCIONES_FORM = {
    4 · TRABAJADORES
    ========================================================= */
 let TRABAJADORES = [
-  { id: 'ID-01', nombre: 'Ana Ruiz', rol: 'Admin · cotiza', activo: true },
-  { id: 'ID-02', nombre: 'Luis Márquez', rol: 'Taller · corte', activo: true },
-  { id: 'ID-03', nombre: 'Karla Domínguez', rol: 'Pintura · acabados', activo: true }
+  { id: 'ID-01', nombre: 'Administrador', rol: 'Admin · cotiza', activo: true }
 ];
 let SESION = 'ID-01';
 const yo = () => TRABAJADORES.find(t => t.id === SESION) || TRABAJADORES[0];
@@ -334,146 +332,25 @@ const idTag = (id, cy) => `<span class="idtag ${cy ? 'cy' : ''}">${esc(id)}</spa
 const quien = (id, extra = '') => `${idTag(id)} <span>${esc(trab(id).nombre)}${extra ? ' · ' + esc(extra) : ''}</span>`;
 
 /* =========================================================
-   5 · DATOS DE EJEMPLO
+   5 · DATOS INICIALES (vacíos: el taller empieza limpio)
    ========================================================= */
 const HOY = new Date();
 const D = n => addDias(n);
 
 /* --- cotizaciones (cotizar no es vender) --- */
-let COTS = [
-  {
-    id: 'ECM-1061', modelId: 'letrero', cant: 1, precioUnit: 250, total: 250, piso: 170,
-    dims: { alto: 30, ancho: 50 }, acabados: { pintado: false, grabado: true, vinil: false, doble: false },
-    cliente: 'Mariana López', tel: '444 123 4567', notas: 'Logo de su negocio, ya lo mandó en PDF.',
-    estado: 'Seguimiento', autor: 'ID-01', fecha: D(-2), vigencia: D(8), canal: 'Facebook'
-  },
-  {
-    id: 'ECM-1060', modelId: 'caja-tapa', cant: 2, precioUnit: 420, total: 840, piso: 300,
-    dims: { largo: 20, ancho: 15, alto: 10 }, acabados: { pintado: true, grabado: false },
-    cliente: 'Carlos Méndez', tel: '444 987 6543', notas: 'Para regalo de aniversario.',
-    estado: 'En espera', autor: 'ID-01', fecha: D(-1), vigencia: D(9), canal: 'Facebook'
-  },
-  {
-    id: 'ECM-1059', modelId: 'llavero', cant: 20, precioUnit: 60, total: 1140, piso: 520,
-    dims: { alto: 6, ancho: 4 }, acabados: { grabado: true },
-    cliente: 'Brenda Soto', tel: '444 555 1212', notas: '20 llaveros con logo del café.',
-    estado: 'Pendiente', autor: 'ID-02', fecha: D(-3), vigencia: D(7), canal: 'Facebook'
-  },
-  {
-    id: 'ECM-1058', modelId: 'caja-forma', cant: 1, precioUnit: 390, total: 390, piso: 250,
-    dims: { largo: 18, ancho: 18, alto: 10 }, acabados: { pintado: true }, forma: 'Corazón',
-    cliente: 'Dulcería La Esquina', tel: '444 222 9090', notas: 'Caja con forma de corazón.',
-    estado: 'Solo registro', autor: 'ID-01', fecha: D(-5), vigencia: D(5), canal: 'Mostrador'
-  },
-  {
-    id: 'ECM-1057', modelId: 'desayunador', cant: 1, precioUnit: 590, total: 590, piso: 410,
-    dims: { largo: 35, ancho: 25, alto: 10 }, acabados: { pintado: false },
-    cliente: 'Jorge Ramírez', tel: '444 777 3030', notas: 'Quería 12 desayunadores al mes.',
-    estado: 'Perdida', motivo: 'Muy caro', autor: 'ID-02', fecha: D(-9), vigencia: D(-2), canal: 'Facebook'
-  },
-  {
-    id: 'ECM-1056', modelId: 'charola', cant: 4, precioUnit: 280, total: 1064, piso: 640,
-    dims: { largo: 30, ancho: 20, alto: 4 }, acabados: { pintado: true, vinil: true },
-    cliente: 'Eventos Gala', tel: '444 666 8888', notas: 'Charolas para evento del 12 de diciembre.',
-    estado: 'Aceptada', autor: 'ID-01', fecha: D(-12), vigencia: D(-3), canal: 'WhatsApp'
-  }
-];
+let COTS = [];
 
 /* --- pedidos: solo trabajos aceptados, con seguimiento --- */
-let PEDS = [
-  {
-    id: 'PED-204', cotId: 'ECM-1056', modelId: 'charola', cant: 4, total: 1064,
-    cliente: 'Eventos Gala', tel: '444 666 8888',
-    trabajador: 'ID-03', asignadoPor: 'ID-01',
-    variante: 'Sencilla', dims: { largo: 30, ancho: 20, alto: 4 },
-    acabado: 'Color', color: 'Natural + color', material: 'MDF', grabado: false, grabadoTexto: '',
-    etapa: 2, fechaInicio: D(-6), fechaEntrega: D(0),   // ← vence HOY: alerta roja
-    entregado: false, liquidado: false, cobrado: 0, perdida: 0,
-    historial: [{ ts: Date.now() - 6 * 86400000, txt: 'Pedido creado desde ECM-1056', autor: 'ID-01' }]
-  },
-  {
-    id: 'PED-203', cotId: 'ECM-1053', modelId: 'caja-botella', cant: 1, total: 380,
-    cliente: 'Florería Azalea', tel: '444 101 2020',
-    trabajador: 'ID-02', asignadoPor: 'ID-01',
-    variante: 'Personalizada', dims: { alto: 32, ancho: 10, largo: 14 },
-    material: 'Triplay', grabado: true, grabadoTexto: '“Para Mamá” + hojas', forma: 'Recta',
-    etapa: 1, fechaInicio: D(-3), fechaEntrega: D(1),    // ← mañana: aviso 24 h
-    entregado: false, liquidado: false, cobrado: 190, perdida: 0,
-    historial: [{ ts: Date.now() - 3 * 86400000, txt: 'Pedido creado · adelanto 50%', autor: 'ID-01' }]
-  },
-  {
-    id: 'PED-202', cotId: 'ECM-1050', modelId: 'letrero', cant: 2, total: 800,
-    cliente: 'Papelería Central', tel: '444 111 2020',
-    trabajador: 'ID-02', asignadoPor: 'ID-01',
-    variante: 'Sencilla', dims: { alto: 40, ancho: 70 },
-    acabado: 'Natural', color: 'Natural', material: 'MDF', grabado: true, grabadoTexto: 'Papelería Central', led: false, dobleCapa: false,
-    etapa: 3, fechaInicio: D(-8), fechaEntrega: D(2),
-    entregado: false, liquidado: false, cobrado: 400, perdida: 0,
-    historial: [{ ts: Date.now() - 8 * 86400000, txt: 'Pedido creado', autor: 'ID-01' }]
-  },
-  {
-    id: 'PED-200', cotId: 'ECM-1044', modelId: 'adorno', cant: 30, total: 2550,
-    cliente: 'Escuela Benito Juárez', tel: '444 909 1212',
-    trabajador: 'ID-03', asignadoPor: 'ID-02',
-    variante: 'Sencilla', dims: { alto: 12, ancho: 12 },
-    acabado: 'Color', color: 'Rojo', material: 'MDF', grabado: false,
-    etapa: 4, fechaInicio: D(-18), fechaEntrega: D(-4), entregado: true, fechaEntregaReal: D(-4),
-    liquidado: true, cobrado: 2550, perdida: 0,
-    historial: [{ ts: Date.now() - 4 * 86400000, txt: 'Entregado y liquidado · cumplió en fecha', autor: 'ID-03' }]
-  },
-  {
-    id: 'PED-199', cotId: 'ECM-1041', modelId: 'caja-tapa', cant: 3, total: 1260,
-    cliente: 'Óptica Visión', tel: '444 808 4040',
-    trabajador: 'ID-02', asignadoPor: 'ID-01',
-    variante: 'Personalizada', dims: { largo: 22, ancho: 18, alto: 9 },
-    material: 'Acrílico', grabado: true, grabadoTexto: 'Óptica Visión', forma: 'Recta',
-    etapa: 4, fechaInicio: D(-14), fechaEntrega: D(-1), entregado: true, fechaEntregaReal: D(0),
-    liquidado: false, cobrado: 1000, perdida: 0,   // entregado hoy con saldo → adeudo
-    historial: [{ ts: Date.now() - 2 * 86400000, txt: 'Entregado hoy · quedó saldo', autor: 'ID-02' }]
-  },
-  {
-    id: 'PED-198', cotId: 'ECM-1040', modelId: 'llavero', cant: 20, total: 1140,
-    cliente: 'Café Central', tel: '444 303 5050',
-    trabajador: 'ID-02', asignadoPor: 'ID-01',
-    variante: 'Sencilla', dims: { alto: 6, ancho: 4 },
-    acabado: 'Natural', color: 'Natural', material: 'MDF', grabado: true, grabadoTexto: 'Logo Café Central', argolla: true,
-    etapa: 4, fechaInicio: D(-12), fechaEntrega: D(-9), entregado: true, fechaEntregaReal: D(-9),
-    liquidado: true, cobrado: 1140, perdida: 0,
-    historial: [{ ts: Date.now() - 9 * 86400000, txt: 'Entregado a tiempo y liquidado', autor: 'ID-02' }]
-  }
-];
+let PEDS = [];
 
 /* --- cobros (ventas y anticipos). Solo dinero que entró --- */
-let COBROS = [
-  { id: 'C-410', fecha: D(0), cliente: 'Florería Azalea', pedId: 'PED-203', tipoProducto: 'Caja para botella', concepto: 'Adelanto 50%', monto: 190, metodo: 'Efectivo', autor: 'ID-01' },
-  { id: 'C-409', fecha: D(-1), cliente: 'Papelería Central', pedId: 'PED-202', tipoProducto: 'Letrero', concepto: 'Adelanto 50%', monto: 400, metodo: 'Transferencia', autor: 'ID-01' },
-  { id: 'C-408', fecha: D(-2), cliente: 'Óptica Visión', pedId: 'PED-199', tipoProducto: 'Caja con tapa', concepto: 'Cobro parcial', monto: 1000, metodo: 'Transferencia', autor: 'ID-02' },
-  { id: 'C-407', fecha: D(-4), cliente: 'Escuela Benito Juárez', pedId: 'PED-200', tipoProducto: 'Adorno', concepto: 'Liquidación 30 adornos', monto: 2550, metodo: 'Transferencia', autor: 'ID-03' },
-  { id: 'C-406', fecha: D(-6), cliente: 'Eventos Gala', pedId: 'PED-204', tipoProducto: 'Charola', concepto: 'Adelanto 50%', monto: 532, metodo: 'Efectivo', autor: 'ID-01' },
-  { id: 'C-405', fecha: D(-9), cliente: 'Mariana López', pedId: '', tipoProducto: 'Letrero', concepto: 'Venta de mostrador', monto: 250, metodo: 'Efectivo', autor: 'ID-01' },
-  { id: 'C-404', fecha: D(-11), cliente: 'Brenda Soto', pedId: '', tipoProducto: 'Llavero', concepto: 'Venta directa 20 pzas', monto: 1140, metodo: 'Transferencia', autor: 'ID-02' },
-  { id: 'C-403', fecha: D(-13), cliente: 'Café Central', pedId: '', tipoProducto: 'Charola', concepto: 'Venta directa 6 pzas', monto: 1680, metodo: 'Transferencia', autor: 'ID-01' }
-];
+let COBROS = [];
 /* --- ventas de meses anteriores (para total del año y temporadas) --- */
-let HIST_VENTAS = [
-  { mes: 1, monto: 8400 }, { mes: 2, monto: 11200 }, { mes: 3, monto: 9600 },
-  { mes: 4, monto: 7800 }, { mes: 5, monto: 10400 }, { mes: 6, monto: 8900 },
-  { mes: 7, monto: 7200 }, { mes: 8, monto: 9800 }, { mes: 9, monto: 12600 },
-  { mes: 10, monto: 14800 }, { mes: 11, monto: 18200 }
-];
+let HIST_VENTAS = [];
 /* --- pérdidas (opcional, no regla) --- */
-let PERDIDAS = [
-  { id: 'P-22', fecha: D(-7), motivo: 'Material dañado', desc: 'Plancha de MDF con humedad, no se pudo usar', monto: 480, autor: 'ID-02', pedId: '' },
-  { id: 'P-21', fecha: D(-16), motivo: 'Trabajo rehecho', desc: 'Grabado mal alineado en 3 cajas con tapa', monto: 350, autor: 'ID-03', pedId: 'PED-199' }
-];
+let PERDIDAS = [];
 /* --- historial de precios --- */
-let HIST = [
-  { id: 'H-31', fecha: D(-1), tipo: 'producto', nombre: 'Letrero · precio base', antes: '$240', despues: '$250', autor: 'ID-01', contar: true },
-  { id: 'H-30', fecha: D(-2), tipo: 'fórmula', nombre: 'Margen objetivo', antes: '40%', despues: '45%', autor: 'ID-01', contar: true },
-  { id: 'H-29', fecha: D(-4), tipo: 'producto', nombre: 'Caja con tapa · precio base', antes: '$400', despues: '$420', autor: 'ID-02', contar: true },
-  { id: 'H-28', fecha: D(-8), tipo: 'fórmula', nombre: 'Costo por minuto de láser', antes: '$3.20', despues: '$3.50', autor: 'ID-02', contar: true },
-  { id: 'H-27', fecha: D(-10), tipo: 'descartado', nombre: 'Prueba de margen 60%', antes: '45%', despues: '60%', autor: 'ID-01', contar: false }
-];
+let HIST = [];
 /* --- bitácora de avisos atendidos --- */
 let AVISOS_VISTOS = [];
 

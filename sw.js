@@ -1,7 +1,7 @@
 /* Service worker: la app funciona sin conexión.
    - /api/* y Supabase: siempre red (nunca caché), para que la configuración y los datos no queden viejos.
    - Archivos de la app: red primero, caché de respaldo (así los cambios llegan solos y offline sigue funcionando). */
-const CACHE = 'cubo-v5';
+const CACHE = 'cubo-v6';
 const ASSETS = ['./', './index.html', './app.js', './cloud.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
